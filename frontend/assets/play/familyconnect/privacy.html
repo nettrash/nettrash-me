@@ -79,8 +79,8 @@
     <main>
         <h1>Privacy Policy</h1>
         <p class="meta">
-            <strong>Effective date:</strong> 3 October 2026 &middot;
-            <strong>Applies to:</strong> Family Connect for Android &mdash; the app published by
+            <strong>Effective date:</strong> 22 December 2026 &middot;
+            <strong>Applies to:</strong> Family Connect <strong>1.4</strong> for Android &mdash; the app published by
             nettrash on Google Play (<code>me.nettrash.familyconnect</code>), and the Family Connect
             server software. The iOS, iPadOS and macOS apps have
             <a href="https://nettrash.me/appstore/familyconnect/privacy.html">their own policy</a>,
@@ -88,8 +88,9 @@
         </p>
 
         <p>
-            This policy is versioned alongside the app's source code; the most recent commit on
-            <code>master</code> is authoritative.
+            This policy is versioned with this website's source, in
+            <a href="https://github.com/nettrash/nettrash-me">github.com/nettrash/nettrash-me</a>; the
+            most recent commit on <code>master</code> is authoritative.
         </p>
 
         <h2>Read this part first: there are two different situations</h2>
@@ -108,8 +109,8 @@
                 address</strong></td>
                 <td>
                     Your app is connected to <code>https://fc.nettrash.me</code>, which
-                    <strong>I operate</strong>. I hold your messages, photos, videos, voice notes,
-                    files, shared locations, profile picture and account details, and I am
+                    <strong>I operate</strong>. I hold your messages, photos, videos, voice and video
+                    messages, files, shared locations, profile picture and account details, and I am
                     technically able to read all of them. For you, I am the data controller.
                 </td>
             </tr>
@@ -126,10 +127,15 @@
 
         <h2>Family Connect is not end-to-end encrypted</h2>
         <p>
-            This matters enough to say plainly and early. Messages, attachments, board notes and
-            shared locations are stored <strong>in plaintext</strong> in the server's PostgreSQL
-            database and on its disk. The server reads message text in order to build notification
-            text, chat-list previews and reply quotations.
+            This matters enough to say plainly and early. Since version 1.3 the server
+            <strong>stores what people write, say and show encrypted</strong> &mdash; messages,
+            attachments, board notes, shared locations, names, birthdays, profile pictures, transcripts
+            and more &mdash; under keys of its own that are never in its database, so a database dump,
+            a backup or a copy of its disk opens nothing without the server's key file. But <strong>the
+            server holds those keys</strong>: it decrypts in memory to answer, and it reads message
+            text in order to build notification text, chat-list previews and reply quotations. What
+            stays readable in the database is what the server routes, orders and counts by: ids,
+            memberships, times, kinds and sizes.
         </p>
         <p>
             Traffic between the app and the server is encrypted in transit by TLS, and the audio and
@@ -168,27 +174,34 @@
             </tr>
             <tr>
                 <td>Message text</td>
-                <td>Everything you type, including in one-to-one chats.</td>
+                <td>Everything you type, including in one-to-one chats and groups.</td>
             </tr>
             <tr>
                 <td>Photos</td>
                 <td>
-                    Re-encoded on your device to at most 2048&nbsp;px before upload, which
-                    <strong>removes EXIF metadata</strong> including any GPS coordinates.
+                    Re-encoded on your device as a JPEG of at most 2048&nbsp;px before upload, which
+                    <strong>removes EXIF metadata</strong> including any GPS coordinates. An animated
+                    GIF, WebP or PNG is made into a short silent looping video where the app can. A
+                    GIF, WebP or BMP that is not animated, or an animation that cannot be made into a
+                    video, goes as a file, with its own bytes and whatever metadata it carries.
                 </td>
             </tr>
             <tr>
                 <td>Videos and files</td>
                 <td>
-                    Uploaded <strong>byte for byte, unmodified</strong>. Any metadata the file
-                    already contains travels with it &mdash; a phone video typically carries the
-                    location it was recorded at, the device model and the date; a document typically
-                    carries its author and revision history. Family Connect does not strip these.
+                    A video is re-encoded on your device to at most 720p at 30 frames a second before
+                    upload, unless it already is an MP4 that small, and some sound files are
+                    re-encoded too; where that cannot be done, or would make the file bigger, the
+                    original can go instead. A video already that small, and any other file, is
+                    uploaded <strong>byte for byte, unmodified</strong>. Any metadata a file carries
+                    can travel with it &mdash; a phone video typically carries the location it was
+                    recorded at, the device model and the date; a document typically carries its
+                    author and revision history. Family Connect does not promise to strip these.
                 </td>
             </tr>
             <tr>
-                <td>Voice notes</td>
-                <td>Recorded in the app and uploaded as audio files.</td>
+                <td>Voice and video messages</td>
+                <td>Recorded in the app from your microphone and camera, and uploaded as files.</td>
             </tr>
             <tr>
                 <td>Shared locations</td>
@@ -206,6 +219,34 @@
                 </td>
             </tr>
             <tr>
+                <td>The assistant's instructions <em>(family owner only)</em></td>
+                <td>
+                    Up to 2,000 characters the family's owner writes to tell the family's assistant
+                    how to answer. <strong>Every member of that family can read them.</strong> Stored
+                    encrypted under the family's key, like messages, until the owner clears them or
+                    the family is deleted. They go with every question to the assistant &mdash; see
+                    <em>Microsoft</em> below.
+                </td>
+            </tr>
+            <tr>
+                <td>Family facts <em>(optional)</em></td>
+                <td>
+                    Short notes a family keeps for its assistant, up to 500 characters each &mdash;
+                    names, allergies, house rules. The family's owner decides who may add them: the
+                    owner only (the default) or every member. A fact is typed on <em>Family
+                    Facts</em>, or added with <em>Add to Family Facts</em> on one of your
+                    <strong>own</strong> messages &mdash; never on somebody else's. Adding one needs
+                    your agreement to the assistant, the same as asking it a question.
+                    <strong>Every member of that family can read the list</strong>, with who added
+                    each fact and when. Each fact, and what the server keeps to compare it with
+                    questions, is stored encrypted under the family's key until whoever added it or
+                    the owner removes it, or the family is deleted. Deleting your account also deletes
+                    the facts you added, in every family; leaving a family does not. Nothing about
+                    them leaves the server until the family's owner turns them on &mdash; see
+                    <em>Microsoft</em> below.
+                </td>
+            </tr>
+            <tr>
                 <td>Read receipts</td>
                 <td>
                     Your last-read position in each chat, with a timestamp, shared with the family.
@@ -217,6 +258,23 @@
                 <td>The Google (FCM) token for each device you sign in on.</td>
             </tr>
         </table>
+        <p>
+            <strong>Groups</strong> are seen only by their members. Nobody else can see, list or count
+            a group &mdash; not the other members of the family, and not the family's owner.
+        </p>
+        <p>
+            <strong>Several families.</strong> One account can belong to more than one family. Each
+            family you are in sees your name, picture and birthday, and its own chats; nothing of one
+            family reaches another, and a family's members are never told which other families anybody
+            is in.
+        </p>
+        <p>
+            <strong>Family Hosting.</strong> The Android app sells nothing and handles no payment. If
+            you bought a Family Hosting subscription in the iPhone, iPad or Mac app, Apple handled the
+            payment, and the server keeps the subscription's Apple transaction identifiers, the
+            product, its end date and whether it renews &mdash; never a card, a name or an Apple ID
+            &mdash; so that it knows which families are paid for.
+        </p>
         <p>
             <strong>Family statistics</strong> are visible to every member of your family, not only
             the owner: how many messages each person sent, how many photos, videos, voice notes and
@@ -291,23 +349,62 @@
                 <td><strong>Microsoft</strong> (Azure OpenAI) &mdash; <em>only if the server operator has enabled the assistant</em></td>
                 <td>
                     The assistant is off unless an operator configures it. Where it is enabled,
-                    mentioning <code>@ai</code> in the family chat sends recent family conversation
-                    &mdash; <strong>up to 200 messages or 30 days</strong>, including other members'
-                    words, their display names and timestamps &mdash; to Azure OpenAI to answer the
-                    question. A family owner can switch that history off, leaving only the message
-                    that mentioned the assistant. Private chats with the assistant send only that
-                    conversation.
+                    mentioning <code>@ai</code> in the family chat or a group sends recent
+                    conversation there &mdash; <strong>up to 200 messages or 30 days</strong>,
+                    including other members' words, their display names and timestamps &mdash; to
+                    Azure OpenAI to answer the question. A family owner can switch that history off,
+                    leaving only the message that mentioned the assistant. Private chats with the
+                    assistant send that conversation, and nothing from the family chat.
+                    <strong>The family owner's instructions for the assistant go with every
+                    question</strong>, in private chats too, and so, while the owner has facts turned
+                    on, do the family's facts closest to it (below). Where the operator allows it,
+                    <em>Show text</em> under a voice message or a video sends that one recording's
+                    sound to the same service, to write it out &mdash; only when somebody asks, and a
+                    recording somebody else sent only with their agreement as well as yours.
+                    <br><br>
+                    <strong>The family's facts are off until the family's owner turns on <em>Use the
+                    family's facts</em></strong>, and a server whose operator has not set up the
+                    assistant and its facts sends none of this. While it is on, the text of each fact
+                    is sent to Azure OpenAI's embeddings model once, when it is saved (or when the
+                    switch is turned on, for facts saved before; again only if the operator changes
+                    that model), so that the server can compare facts with questions; the words of
+                    each question &mdash; the asking message alone, not the conversation around it
+                    &mdash; are sent to the same model to find the facts closest to it; and up to
+                    <strong>five</strong> of those facts go with the question, as background rather
+                    than instructions. Only the facts of the family whose chat the question is asked
+                    in are used, and never a fact whose author has stopped the assistant. Nothing is
+                    trained on facts. Turning the switch off stops facts being sent, and keeps them.
+                    <br><br>
+                    <strong>Photos are not shown to the assistant until the family's owner turns pictures
+                    on</strong>, and only on a server whose operator has set up a model that can see. Then a
+                    photo goes only when a member points the assistant at it: by attaching it to their own
+                    question in their private chat, or, in the family chat or a group, by attaching it to
+                    the message that mentions <code>@ai</code> or replying to it with <code>@ai</code>. Two
+                    further switches of the owner's, also off by default, add the most recent photos of the
+                    conversation a mention sends, and the profile pictures of the members whose messages it
+                    includes. At most <strong>four</strong> photos go with a question, and at most four
+                    profile pictures besides; never a video, a file or a location. Drawing needs no switch
+                    of the owner's, only an operator who has set up a model that draws. A picture asked for
+                    with <code>/draw</code> sends that model only the words after it, and an event's
+                    backdrop on the board only the event's title; if the drawing model refuses them, the
+                    assistant rewords them once and the rewrite is sent instead. A picture the assistant
+                    decides to draw sends only the description it writes, which can draw on what it was
+                    shown; if that is refused, the asking message's own words are sent, as a
+                    <code>/draw</code> of them would be. Nothing else goes with any of them.
                     <br><br>
                     <strong>Nothing is sent until you have agreed to it.</strong> Before your first
                     message can reach the assistant, the app shows you a screen naming the service
                     that will receive it &mdash; on the default server, Microsoft Azure OpenAI
-                    &mdash; and everything that travels with it, and nothing is sent unless you
+                    &mdash; and everything that travels with it apart from the family owner's
+                    instructions, and nothing is sent unless you
                     agree there. The server itself refuses to call the model for anybody who has
                     not, so a client cannot bypass it. You can stop it at any time in Settings
                     &rarr; Assistant; that takes effect immediately, although what has already been
                     sent cannot be recalled. The history a mention carries is filtered by each
                     sender's own agreement, so declining also keeps your words out of somebody
-                    else's question. The assistant's daily greeting, where a family turns it on, is
+                    else's question, and stopping takes the facts you added out of every question
+                    until you agree again &mdash; they stay on the family's list, where you can remove
+                    them. The assistant's daily greeting, where a family turns it on, is
                     a fixed instruction plus the star signs of stored birthdays: no names, no
                     messages, nothing anybody wrote.
                 </td>
@@ -337,7 +434,9 @@
                     is set up to use. The phrase is the assistant's own wording, so it can repeat
                     something from your question &mdash; and in the family chat, from recent messages,
                     but only those of members who have agreed to lookups too; a question quoting
-                    somebody who has not agreed is answered without looking anything up.
+                    somebody who has not agreed is answered without looking anything up. It can also
+                    repeat something from the family owner's instructions, or from the family's facts
+                    sent with the question.
                     <strong>Nothing else goes with it</strong>: not the conversation, not anybody's
                     name or account, no photos, and never your location or coordinates &mdash; a
                     weather lookup works only from a place named in words. The services see the
@@ -367,6 +466,7 @@
         <p>The sweep is <strong>not</strong> a general erasure. It does not touch:</p>
         <ul>
             <li>board notes,</li>
+            <li>the assistant's instructions and the family's facts,</li>
             <li>profile pictures,</li>
             <li>accounts, sign-in sessions or registered devices,</li>
             <li>blocks,</li>
@@ -377,6 +477,22 @@
             One further caveat: if two people send the identical file, the server stores one copy and
             both messages point at it. Deleting or expiring one of those messages does not remove the
             file while the other still refers to it.
+        </p>
+        <p>
+            <strong>Deleting reaches the backups.</strong> Every family, every conversation and every
+            account is stored under a key of its own. When one is deleted, its key is destroyed, and a
+            week later no backup can open it any more. A single message or file deleted on its own
+            &mdash; by its author, or by the retention sweep &mdash; is not covered, and neither is a
+            single fact removed from a family's list: its conversation's or family's key lives on, and
+            older backups hold it until they expire.
+        </p>
+        <p>
+            <strong>A paid family that is no longer paid for is deleted.</strong> On a server that
+            charges for families, when the owner's subscription ends the family is deleted
+            <strong>14 days</strong> later by default, with its chats, groups, board, sticker pack
+            and files. Every member is told in the app and by a notification, and again the day
+            before. Renewing in time keeps it, and families started before subscriptions existed are
+            free and never deleted this way.
         </p>
 
         <h2>Reporting a message, and what it makes permanent</h2>
@@ -409,26 +525,37 @@
             <li><strong>It removes your identity.</strong> Username, password, profile picture,
                 birthday, sessions, registered devices and notification tokens are erased, and every
                 device you were signed in on is signed out.</li>
-            <li><strong>It does not remove what you wrote.</strong> Your messages in the family chat,
-                your board notes, your emoji reactions and your poll votes remain, re-labelled as
+            <li><strong>It does not remove what you wrote</strong>, apart from your family facts
+                (below). Your messages in the family chat
+                and in groups, your board notes, your emoji reactions and your poll votes remain, re-labelled as
                 coming from a &ldquo;Deleted account&rdquo;. This is deliberate: the rest of your
                 family did not agree to lose their conversation.</li>
             <li><strong>It does delete your one-to-one chats in full</strong> &mdash; including the
                 other person's messages in them. That person is not asked.</li>
+            <li><strong>It does delete the family facts you added</strong>, in every family you are
+                in. Leaving a family, by contrast, leaves the facts you added there on its list.</li>
+            <li><strong>It leaves every family you are in.</strong> A family you own passes to
+                another member, and a family you were the last member of is deleted with you.</li>
+            <li><strong>It does not cancel a subscription.</strong> If you bought Family Hosting in
+                the iPhone, iPad or Mac app, the server forgets it with your account, but Apple keeps
+                charging until you cancel it in your Apple account.</li>
         </ul>
         <p>
-            If you want your messages gone as well, delete them or ask the operator of your server;
-            on the default server, write to me and I will do it.
+            A week later, what the deletion removed is gone from the server's backups too, apart from
+            your facts: they were kept under each family's key, so older backups hold them until they
+            expire. If you want your messages gone as well, delete them or ask the operator of your
+            server; on the default server, write to me and I will do it.
         </p>
 
         <h2>Permissions the apps ask for</h2>
         <table>
             <tr><th style="width:28%">Permission</th><th>Why</th></tr>
-            <tr><td>Camera</td><td>Video calls, and taking a photo to send from a chat.</td></tr>
-            <tr><td>Microphone</td><td>Voice and video calls, and recording a voice note.</td></tr>
-            <tr><td>Photo library</td><td>Choosing a photo or video to send, and saving one you received.</td></tr>
+            <tr><td>Camera</td><td>Video calls, recording a video message, and taking a photo or video to send from a chat.</td></tr>
+            <tr><td>Microphone</td><td>Voice and video calls, and recording a voice or video message.</td></tr>
+            <tr><td>Photos and videos</td><td>No permission is asked: you choose what to send in Android's own photo picker, which gives the app only what you pick.</td></tr>
             <tr><td>Location <em>(when in use)</em></td><td>Only when you choose to share your location in a chat. Family Connect does not track you in the background.</td></tr>
             <tr><td>Storage <em>(Android 9 and older)</em></td><td>Saving a photo or video you received into your gallery. Newer Android versions do not need it.</td></tr>
+            <tr><td>Local network <em>(Android 17 and newer)</em></td><td>Reaching a family server on your own network, or the other end of a call on the same Wi-Fi; asked only when one of those is in play.</td></tr>
             <tr><td>Notifications</td><td>Telling you about new messages and incoming calls.</td></tr>
             <tr><td>Bluetooth</td><td>Required by the system telephony library so a call can use a Bluetooth headset.</td></tr>
         </table>
@@ -470,8 +597,8 @@
             this policy states</strong>. In particular, for the optional assistant, Microsoft's
             Azure OpenAI Service terms provide that prompts and responses are not used to train or
             improve Microsoft's or any third party's models and are not shared with other customers
-            or with OpenAI. Apple's and Google's notification services carry only what the
-            notification says (who wrote, never what they wrote). No data described here is sold,
+            or with OpenAI. Apple's and Google's notification services carry a notification only to
+            deliver it &mdash; by default with the message text, as described above. No data described here is sold,
             rented, or handed to a data broker, and nothing is used for advertising or profiling.
         </p>
         <p>
@@ -501,7 +628,7 @@
             contacted, a new permission requested &mdash; this document is updated in the same
             release and the <strong>Effective date</strong> above is bumped. The history of this file
             is public in
-            <a href="https://github.com/nettrash/family.connect">github.com/nettrash/family.connect</a>.
+            <a href="https://github.com/nettrash/nettrash-me">github.com/nettrash/nettrash-me</a>.
         </p>
 
         <h2>Contact</h2>
