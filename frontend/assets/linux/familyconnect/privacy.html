@@ -80,14 +80,14 @@
     <main>
         <h1>Privacy Policy</h1>
         <p class="meta">
-            <strong>Last updated:</strong> 5 November 2026 &middot;
-            <strong>Applies to:</strong> Family Connect <strong>1.3</strong> for Linux — the family messenger published by nettrash for Ubuntu 26.04 LTS, Fedora 44 and later, and other distributions through a portable archive (x86-64 and ARM64). The same service is described for the iPhone, iPad, Mac and Android apps on <a href="https://nettrash.me/appstore/familyconnect/privacy.html">their own page</a> and for Windows on <a href="https://nettrash.me/msstore/familyconnect/privacy.html">another</a>; what happens on the server is identical, and this page adds what is particular to Linux.
+            <strong>Last updated:</strong> 22 December 2026 &middot;
+            <strong>Applies to:</strong> Family Connect <strong>1.4</strong> for Linux — the family messenger published by nettrash for Ubuntu 26.04 LTS, Fedora 44 and later, and other distributions through a portable archive (x86-64 and ARM64). The same service is described for the iPhone, iPad, Mac and Android apps on <a href="https://nettrash.me/appstore/familyconnect/privacy.html">their own page</a> and for Windows on <a href="https://nettrash.me/msstore/familyconnect/privacy.html">another</a>; what happens on the server is identical, and this page adds what is particular to Linux.
         </p>
 
         <p>
-            This policy is versioned alongside the app's source code; the most recent commit on
-            <code>master</code> of <a href="https://github.com/nettrash/family.connect">github.com/nettrash/family.connect</a>
-            is authoritative.
+            This policy is versioned with this website's source, in
+            <a href="https://github.com/nettrash/nettrash-me">github.com/nettrash/nettrash-me</a>; the
+            most recent commit on <code>master</code> is authoritative.
         </p>
 
         <h2>Read this part first: there are two different situations</h2>
@@ -124,7 +124,7 @@
 
         <h2>Family Connect is not end-to-end encrypted</h2>
         <p>
-            This matters enough to say plainly and early. A Family Connect 1.3 server seals what
+            This matters enough to say plainly and early. Since version 1.3, a Family Connect server seals what
             people write, say and show &mdash; messages, attachments, board notes, shared locations
             &mdash; with its own key before it reaches its database or its disk, so a backup or a
             copy of that disk opens nothing without the key. But <strong>the server holds the
@@ -209,6 +209,34 @@
                 <td>
                     Text, colour, position and author. <strong>Poll votes are attributed and visible
                     to everyone in the chat</strong> &mdash; a poll is not a secret ballot.
+                </td>
+            </tr>
+            <tr>
+                <td>The assistant's instructions <em>(family owner only)</em></td>
+                <td>
+                    Up to 2,000 characters the family's owner writes to tell the family's assistant
+                    how to answer. <strong>Every member of that family can read them.</strong> Stored
+                    sealed under the family's key, like messages, until the owner clears them or the
+                    family is deleted. They go with every question to the assistant &mdash; see
+                    <em>Microsoft</em> below.
+                </td>
+            </tr>
+            <tr>
+                <td>Family facts <em>(optional)</em></td>
+                <td>
+                    Short notes a family keeps for its assistant, up to 500 characters each &mdash;
+                    names, allergies, house rules. The family's owner decides who may add them: the
+                    owner only (the default) or every member. A fact is typed on <em>Family
+                    Facts</em>, or added with <em>Add to Family Facts</em> on one of your
+                    <strong>own</strong> messages &mdash; never on somebody else's. Adding one needs
+                    your agreement to the assistant, the same as asking it a question.
+                    <strong>Every member of that family can read the list</strong>, with who added
+                    each fact and when. Each fact, and what the server keeps to compare it with
+                    questions, is stored sealed under the family's key until whoever added it or the
+                    owner removes it, or the family is deleted. Deleting your account also deletes the
+                    facts you added, in every family; leaving a family does not. Nothing about them
+                    leaves the server until the family's owner turns them on &mdash; see
+                    <em>Microsoft</em> below.
                 </td>
             </tr>
             <tr>
@@ -321,20 +349,56 @@
                     there &mdash; <strong>up to 200 messages or 30 days</strong>, including other
                     members' words, their display names and timestamps &mdash; to Azure OpenAI to
                     answer the question. A family owner can switch that history off, leaving only the
-                    message that mentioned the assistant. Private chats with the assistant send only
-                    that conversation. Where the operator allows it, <em>Show text</em> under a voice
+                    message that mentioned the assistant. Private chats with the assistant send that
+                    conversation, and nothing from the family chat. <strong>The family owner's
+                    instructions for the assistant go with every question</strong>, in private chats
+                    too, and so, while the owner has facts turned on, do the family's facts closest to
+                    it (below). Where the operator allows it, <em>Show text</em> under a voice
                     message or a video sends that one recording's sound to the same service, to write
                     it out.
                     <br><br>
+                    <strong>The family's facts are off until the family's owner turns on <em>Use the
+                    family's facts</em></strong>, and a server whose operator has not set up the
+                    assistant and its facts sends none of this. While it is on, the text of each fact is
+                    sent to Azure OpenAI's embeddings model once, when it is saved (or when the switch
+                    is turned on, for facts saved before; again only if the operator changes that
+                    model), so that the server can compare facts with questions; the words of each
+                    question &mdash; the asking message alone, not the conversation around it &mdash;
+                    are sent to the same model to find the facts closest to it; and up to
+                    <strong>five</strong> of those facts go with the question, as background rather than
+                    instructions. Only the facts of the family whose chat the question is asked in are
+                    used, and never a fact whose author has stopped the assistant. Nothing is trained on
+                    facts. Turning the switch off stops facts being sent, and keeps them.
+                    <br><br>
+                    <strong>Photos are not shown to the assistant until the family's owner turns pictures
+                    on</strong>, and only on a server whose operator has set up a model that can see. Then a
+                    photo goes only when a member points the assistant at it: by attaching it to their own
+                    question in their private chat, or, in the family chat or a group, by attaching it to
+                    the message that mentions <code>@ai</code> or replying to it with <code>@ai</code>. Two
+                    further switches of the owner's, also off by default, add the most recent photos of the
+                    conversation a mention sends, and the profile pictures of the members whose messages it
+                    includes. At most <strong>four</strong> photos go with a question, and at most four
+                    profile pictures besides; never a video, a file or a location. Drawing needs no switch
+                    of the owner's, only an operator who has set up a model that draws. A picture asked for
+                    with <code>/draw</code> sends that model only the words after it, and an event's
+                    backdrop on the board only the event's title; if the drawing model refuses them, the
+                    assistant rewords them once and the rewrite is sent instead. A picture the assistant
+                    decides to draw sends only the description it writes, which can draw on what it was
+                    shown; if that is refused, the asking message's own words are sent, as a
+                    <code>/draw</code> of them would be. Nothing else goes with any of them.
+                    <br><br>
                     <strong>Nothing is sent until you have agreed to it.</strong> Before your first
                     message can reach the assistant, the app shows you a screen naming the service that
-                    will receive it and everything that travels with it, and nothing is sent unless you
+                    will receive it and everything that travels with it apart from the family owner's
+                    instructions, and nothing is sent unless you
                     agree there. The server itself refuses to call the model for anybody who has not, so
                     a client cannot bypass it. You can stop it at any time in Settings &rarr;
                     Assistant; that takes effect immediately, although what has already been sent
                     cannot be recalled. The history a mention carries is filtered by each sender's own
                     agreement, so declining also keeps your words out of somebody else's question, and
-                    a recording you sent is written out only with your agreement. All of this is sent
+                    a recording you sent is written out only with your agreement. Stopping also takes
+                    the facts you added out of every question until you agree again; they stay on the
+                    family's list, where you can remove them. All of this is sent
                     by the <em>server</em>, not by your computer.
                 </td>
             </tr>
@@ -350,7 +414,9 @@
                     lookups on for the family, and <strong>you</strong> agree to it separately, in
                     Settings or on the screen that first asks. What leaves is small, and it is sent by
                     the <em>server</em>, not by your computer: a short search phrase the assistant
-                    writes from the question, or for the weather a place name. Nothing else goes with
+                    writes from the question, or for the weather a place name. Being the assistant's
+                    own wording, it can repeat something from what was sent with the question, the
+                    family owner's instructions and the family's facts included. Nothing else goes with
                     it: not the conversation, not anybody's name or account, no photos, and never your
                     location or coordinates.
                 </td>
@@ -413,9 +479,9 @@
             <tr><th style="width:40%">Stored</th><th>Why</th></tr>
             <tr>
                 <td><code>~/.local/state/family-connect/cache.db</code> &mdash; your chats, messages,
-                    the family board, the roster, and any message you wrote that the server has not
-                    received yet; with the attachments on their way out and any recording you did not
-                    send, beside it</td>
+                    the family board, the roster, which emoji you react with and how often, and any
+                    message you wrote that the server has not received yet; with the attachments on
+                    their way out and any recording you did not send, beside it</td>
                 <td>So history reads back with no network, and a message typed offline is sent when the
                     connection returns. Logging out, being removed from the family, deleting your
                     account or changing server empties it.</td>
@@ -460,6 +526,7 @@
         <p>The sweep is <strong>not</strong> a general erasure. It does not touch:</p>
         <ul>
             <li>board notes,</li>
+            <li>the assistant's instructions and the family's facts,</li>
             <li>profile pictures,</li>
             <li>accounts, sign-in sessions or registered devices,</li>
             <li>blocks,</li>
@@ -497,12 +564,15 @@
             <li><strong>It removes your identity.</strong> Username, password, profile picture,
                 birthday, sessions and registered devices are erased, and every device you were signed
                 in on is signed out.</li>
-            <li><strong>It does not remove what you wrote.</strong> Your messages in the family chat
+            <li><strong>It does not remove what you wrote</strong>, apart from your family facts
+                (below). Your messages in the family chat
                 and in groups, your board notes, your emoji reactions and your poll votes remain,
                 re-labelled as coming from a &ldquo;Deleted account&rdquo;. This is deliberate: the
                 rest of your family did not agree to lose their conversation.</li>
             <li><strong>It does delete your one-to-one chats in full</strong> &mdash; including the
                 other person's messages in them. That person is not asked.</li>
+            <li><strong>It does delete the family facts you added</strong>, in every family you are
+                in. Leaving a family, by contrast, leaves the facts you added there on its list.</li>
         </ul>
         <p>
             If you want your messages gone as well, delete them or ask the operator of your server; on
